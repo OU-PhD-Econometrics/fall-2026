@@ -73,7 +73,7 @@ function generate_data(n::Int, n_features::Int, n_basis::Int, n_active::Int; noi
     if size(Φ, 2) > n_basis
         Φ = Φ[:, 1:n_basis]
     elseif size(Φ, 2) < n_basis
-        # Pad with random linear combinations
+        # Pad with pure noise columns (irrelevant regressors)
         extra = n_basis - size(Φ, 2)
         Φ = hcat(Φ, randn(n, extra))
     end
@@ -379,7 +379,7 @@ function main()
          label=["Training MSE" "Validation MSE"],
          xlabel="Number of Selected Features", ylabel="MSE",
          title="LASSO: Model Complexity vs Performance",
-         linewidth=2, legend=:topright,
+         linewidth=2, legend=:topright, ylims=(0, 0.1),
          size=(800, 500))
     vline!(p2, [n_nonzero[best_idx_lasso]], label="Optimal", 
            linestyle=:dash, linewidth=2, color=:red)
@@ -428,7 +428,7 @@ function main()
     
     println("\n4. VALIDATION SET IMPORTANCE")
     println("   • Chooses λ without peeking at test set")
-    println("   • Test MSE similar to validation MSE → good generalization")
+    println("   • Test MSE should be close to validation MSE if we generalize well")
     
     println("\n5. SPARSITY & INTERPRETABILITY")
     println("   • True model: ", n_active, " active terms")

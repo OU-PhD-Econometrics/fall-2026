@@ -55,7 +55,7 @@ using MLJ, MLJLinearModels, Tables
 We'll work with a problem that mimics many real-world econometric applications:
 \begin{itemize}
     \item \textbf{Raw features:} 2 variables ($x_1, x_2$)
-    \item \textbf{Basis expansion:} Transform into 120 polynomial basis functions (up to degree 4, including interactions)
+    \item \textbf{Basis expansion:} Transform into 14 polynomial basis functions (up to degree 4, including interactions), then pad with 106 columns of pure noise for 120 regressors total
     \item \textbf{True sparsity:} Only 5 of the 120 basis coefficients are actually non-zero
     \item \textbf{Sample size:} 300 total observations (split into train/val/test)
     \item \textbf{Challenge:} $p \approx n$ after train split (120 features, $\sim$180 training obs)
@@ -356,7 +356,7 @@ println("  Improvement over OLS: ",
 
 LASSO adds a penalty on the sum of absolute values:
 \begin{align*}
-\min_\beta \sum_{i=1}^n (y_i - \phi_i'\beta)^2 + \lambda\sum_{j=1}^p |\beta_j|
+\min_\beta \frac{1}{2}\sum_{i=1}^n (y_i - \phi_i'\beta)^2 + \lambda\sum_{j=1}^p |\beta_j|
 \end{align*}
 
 Key advantage: LASSO performs \textbf{variable selection} by setting some coefficients exactly to zero.
@@ -436,7 +436,8 @@ savefig(p1, "ridge_regularization_path.png")
 \textbf{What to look for:}
 \begin{itemize}
     \item Training MSE increases with $\lambda$ (more bias)
-    \item Validation MSE is U-shaped (bias-variance tradeoff)
+    \item Validation MSE should be U-shaped (bias-variance tradeoff). Is it here?
+    \item Why does training MSE end up above validation MSE for large $\lambda$? (Hint: compare the variance of $y$ in each split.)
     \item Optimal $\lambda$ minimizes validation error
 \end{itemize}
 
@@ -448,7 +449,7 @@ p2 = plot(n_nonzero, [mse_train_lasso mse_val_lasso],
      label=["Training MSE" "Validation MSE"],
      xlabel="Number of Selected Features", ylabel="MSE",
      title="LASSO: Model Complexity vs Performance",
-     linewidth=2, legend=:topright,
+     linewidth=2, legend=:topright, ylims=(0, 0.1),
      size=(800, 500))
 vline!(p2, [n_nonzero[best_idx_lasso]], label="Optimal", 
        linestyle=:dash, linewidth=2, color=:red)
@@ -555,7 +556,7 @@ println("\n", results)
 \item \textbf{Sparsity and Interpretability:}
     \begin{itemize}
         \item True model: Only 5 of 120 basis terms are active
-        \item LASSO automatically discovers relevant features
+        \item LASSO finds most of the relevant features (along with some irrelevant ones)
         \item Sparse models are more interpretable and computationally efficient
     \end{itemize}
 \end{enumerate}
